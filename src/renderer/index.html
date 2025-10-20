@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supervised Learning Sandbox</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <aside class="controls" aria-label="Drawing symbol selection">
+        <div class="panel-title">Data Points</div>
+        <div class="control-row">
+          <button type="button" data-symbol="X" class="control-button selected">X</button>
+          <button type="button" data-symbol="O" class="control-button">O</button>
+        </div>
+        <button type="button" class="danger-button" id="clear-points-button">Clear Points</button>
+        <span class="control-separator" aria-hidden="true"></span>
+        <div class="panel-title">Models</div>
+        <button type="button" class="secondary-button" id="linear-button">Linear Model</button>
+        <button type="button" class="secondary-button" id="nn-button">Two-Layer NN</button>
+        <span class="control-separator" aria-hidden="true"></span>
+        <div class="panel-title">Sessions</div>
+        <button type="button" class="secondary-button" id="save-canvas-button">Save Canvas</button>
+        <button type="button" class="secondary-button" id="load-canvas-button">Load Canvas</button>
+        <input type="file" id="load-file-input" accept="application/json" hidden />
+      </aside>
+      <section class="stage">
+        <canvas id="canvas" width="800" height="600" role="img" aria-label="Drawing canvas"></canvas>
+      </section>
+      <aside class="model-panel" aria-label="Linear model controls">
+        <h2 class="panel-title">Model Weights</h2>
+
+        <!-- Network Diagram -->
+        <div class="network-diagram" aria-label="Network diagram">
+          <!-- Linear model diagram -->
+          <svg id="linear-svg" viewBox="0 0 220 220" width="100%" height="180" role="img" aria-label="Two inputs to output">
+            <!-- Edges (expanded to fill more of the SVG) -->
+            <line id="edge-wx" data-edge="wx" x1="28" y1="80" x2="192" y2="110" class="edge" />
+            <line id="edge-wy" data-edge="wy" x1="28" y1="140" x2="192" y2="110" class="edge" />
+            <!-- Nodes -->
+            <circle cx="28" cy="80" r="18" class="node" />
+            <text x="28" y="85" text-anchor="middle" class="node-label">x</text>
+            <circle cx="28" cy="140" r="18" class="node" />
+            <text x="28" y="145" text-anchor="middle" class="node-label">y</text>
+            <circle id="linear-out-node" cx="192" cy="110" r="20" class="node output" />
+            <text x="192" y="115" text-anchor="middle" class="node-label">ŷ</text>
+          </svg>
+
+          <!-- Two-layer NN diagram (3 hidden nodes per layer, Sigmoid) -->
+          <svg id="nn-svg" viewBox="0 0 260 220" width="100%" height="180" role="img" aria-label="Two-layer neural network" hidden>
+            <!-- Layer positions: inputs at x=20, H1 at 100, H2 at 180, output at 240 -->
+            <!-- Inputs: x, y. No explicit bias nodes drawn. -->
+            <!-- Edges: Inputs fully connected to next layer -->
+            <!-- From inputs (x=20, y positions 80, 140) to H1 nodes (x=100, y=40,110,180) -->
+            <!-- x to H1 -->
+            <line data-edge="L1:x->h1" x1="20" y1="80" x2="100" y2="40" class="edge" />
+            <line data-edge="L1:x->h2" x1="20" y1="80" x2="100" y2="110" class="edge" />
+            <line data-edge="L1:x->h3" x1="20" y1="80" x2="100" y2="180" class="edge" />
+            <!-- y to H1 -->
+            <line data-edge="L1:y->h1" x1="20" y1="140" x2="100" y2="40" class="edge" />
+            <line data-edge="L1:y->h2" x1="20" y1="140" x2="100" y2="110" class="edge" />
+            <line data-edge="L1:y->h3" x1="20" y1="140" x2="100" y2="180" class="edge" />
+            
+            <!-- From H1 (x=100) to H2 nodes (x=180) -->
+            <line data-edge="L2:h1->h1" x1="100" y1="40" x2="180" y2="40" class="edge" />
+            <line data-edge="L2:h1->h2" x1="100" y1="40" x2="180" y2="110" class="edge" />
+            <line data-edge="L2:h1->h3" x1="100" y1="40" x2="180" y2="180" class="edge" />
+            <line data-edge="L2:h2->h1" x1="100" y1="110" x2="180" y2="40" class="edge" />
+            <line data-edge="L2:h2->h2" x1="100" y1="110" x2="180" y2="110" class="edge" />
+            <line data-edge="L2:h2->h3" x1="100" y1="110" x2="180" y2="180" class="edge" />
+            <line data-edge="L2:h3->h1" x1="100" y1="180" x2="180" y2="40" class="edge" />
+            <line data-edge="L2:h3->h2" x1="100" y1="180" x2="180" y2="110" class="edge" />
+            <line data-edge="L2:h3->h3" x1="100" y1="180" x2="180" y2="180" class="edge" />
+            
+            <!-- From H2 to output (x=240, y=110) -->
+            <line data-edge="L3:h1->out" x1="180" y1="40" x2="240" y2="110" class="edge" />
+            <line data-edge="L3:h2->out" x1="180" y1="110" x2="240" y2="110" class="edge" />
+            <line data-edge="L3:h3->out" x1="180" y1="180" x2="240" y2="110" class="edge" />
+
+            <!-- Nodes: inputs, biases, hidden layers, output -->
+            <circle cx="20" cy="80" r="12" class="node" />
+            <text x="20" y="84" text-anchor="middle" class="node-label">x</text>
+            <circle cx="20" cy="140" r="12" class="node" />
+            <text x="20" y="144" text-anchor="middle" class="node-label">y</text>
+
+            <circle cx="100" cy="40" r="12" class="node" data-bias="B1:h1" />
+            <circle cx="100" cy="110" r="12" class="node" data-bias="B1:h2" />
+            <circle cx="100" cy="180" r="12" class="node" data-bias="B1:h3" />
+
+            <circle cx="180" cy="40" r="12" class="node" data-bias="B2:h1" />
+            <circle cx="180" cy="110" r="12" class="node" data-bias="B2:h2" />
+            <circle cx="180" cy="180" r="12" class="node" data-bias="B2:h3" />
+
+            <circle cx="240" cy="110" r="14" class="node output" data-bias="B3:out" />
+            <text x="240" y="114" text-anchor="middle" class="node-label">ŷ</text>
+          </svg>
+        </div>
+
+        <!-- Contextual edge slider -->
+        <div class="slider-group" id="edge-slider-group" hidden>
+          <input type="range" id="edge-slider" step="any" disabled aria-describedby="edge-value" />
+          <span class="slider-value" id="edge-value">0.0</span>
+        </div>
+
+        <!-- Keep original sliders hidden to preserve logic and ranges -->
+        <div class="slider-group hidden-legacy">
+          <label class="slider-label" for="slope-slider">X Weight (w_x)</label>
+          <input type="range" id="slope-slider" min="-200" max="200" value="0" step="any" disabled aria-describedby="slope-value" />
+          <span class="slider-value" id="slope-value" data-value="slope">0.0</span>
+        </div>
+        <div class="slider-group hidden-legacy">
+          <label class="slider-label" for="intercept-slider">Y Weight (w_y)</label>
+          <input type="range" id="intercept-slider" min="-200" max="200" value="1" step="any" disabled aria-describedby="intercept-value" />
+          <span class="slider-value" id="intercept-value" data-value="intercept">0</span>
+        </div>
+        <div class="slider-group hidden-legacy">
+          <label class="slider-label" for="bias-slider">Bias (b)</label>
+          <input type="range" id="bias-slider" min="-20" max="20" value="0" step="any" disabled aria-describedby="bias-value" />
+          <span class="slider-value" id="bias-value">0.0</span>
+        </div>
+        <div class="loss-summary">
+          <div class="panel-title">Optimization</div>
+          <div class="loss-row">
+            <span class="loss-label">0‒1 Loss</span>
+            <span class="loss-value" id="loss-value">—</span>
+          </div>
+          <div class="loss-row">
+            <span class="loss-label">Binary Cross-Entropy</span>
+            <span class="loss-value" id="bce-value">—</span>
+          </div>
+          <div class="optimize-row">
+            <button type="button" id="optimize-step-button" class="optimize-button full-width" disabled>
+              One Step
+            </button>
+            <button type="button" id="optimize-button" class="optimize-button primary full-width" disabled>
+              1k Steps
+            </button>
+          </div>
+          <div class="optimize-row" aria-label="Animation control">
+            <label class="checkbox-label" for="animate-checkbox">
+              <input type="checkbox" id="animate-checkbox" />
+              Animate
+            </label>
+          </div>
+          <button type="button" id="reset-button" class="optimize-button secondary full-width">
+            Reset
+          </button>
+        </div>
+        <div class="slider-group hyperparameter-group">
+          <label class="slider-label" for="step-size-slider">Learning Rate</label>
+          <input
+            type="range"
+            id="step-size-slider"
+            min="0.01"
+            max="5"
+            value="1"
+            step="0.01"
+            disabled
+            aria-describedby="step-size-value"
+          />
+          <span class="slider-value" id="step-size-value">1.00</span>
+        </div>
+      </aside>
+    </main>
+    <!-- Clear confirmation modal -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden></div>
+    <div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <h3 id="confirm-title" class="modal-title">Clear all data points?</h3>
+      <p class="modal-text">This action will remove all points from the canvas.</p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-clear" class="optimize-button secondary">Yes, clear</button>
+        <button type="button" id="cancel-clear" class="optimize-button">Cancel</button>
+      </div>
+    </div>
+    <script type="module" src="./renderer.js"></script>
+  </body>
+</html>

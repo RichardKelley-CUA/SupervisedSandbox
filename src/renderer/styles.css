@@ -1,0 +1,426 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #121212;
+  color: #f0f0f0;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  width: clamp(960px, 95vw, 1400px);
+  height: clamp(600px, 85vh, 900px);
+  display: flex;
+  gap: 2rem;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 200px;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+/* Left column section titles use the same typography as panel titles */
+.controls .panel-title {
+  margin: 0.25rem 0 0.5rem 0;
+  text-align: center;
+}
+
+/* Tweak spacing specifically around the Models section */
+.controls .control-separator + .panel-title {
+  /* more space above the label under the separator */
+  margin-top: 0.9rem;
+  /* slightly tighter space below the label */
+  margin-bottom: 0.25rem;
+}
+
+.controls .control-separator + .panel-title + .secondary-button {
+  /* reduce the default top margin to bring button closer to label */
+  margin-top: 0.4rem;
+}
+
+.control-row {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.control-button {
+  flex: 1;
+  font-size: clamp(1.25rem, 2vw, 2rem);
+  padding: 0.75rem 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+}
+
+.control-button:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.control-button.selected {
+  background: rgba(99, 102, 241, 0.35);
+  border-color: #818cf8;
+  transform: translateY(-2px);
+}
+
+.control-separator {
+  margin-top: 1rem;
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.secondary-button {
+  margin-top: 1rem;
+  padding: 0.75rem 1.25rem;
+  width: 100%;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+}
+
+.secondary-button:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.secondary-button.active {
+  background: rgba(14, 165, 233, 0.35);
+  border-color: rgba(125, 211, 252, 0.9);
+}
+
+.danger-button {
+  margin-top: 0.75rem;
+  padding: 0.6rem 1.1rem;
+  width: 100%;
+  font-size: 0.95rem;
+  border-radius: 10px;
+  border: 2px solid rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.18);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+}
+
+.danger-button:hover {
+  border-color: rgba(248, 113, 113, 0.85);
+  background: rgba(248, 113, 113, 0.28);
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+canvas {
+  flex: 1;
+  display: block;
+  border-radius: 12px;
+  background: #1c1f2b;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  max-width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.model-panel {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem; /* slightly tighter to avoid overflow */
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  font-weight: normal; /* match other labels */
+}
+
+/* Center the Model Weights title in the right column */
+.model-panel .panel-title {
+  text-align: center;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.slider-label {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.slider-group input[type='range'] {
+  accent-color: #818cf8;
+}
+
+.slider-group input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.slider-value {
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* Numeric value coloring by sign */
+.slider-value.value-pos,
+#slope-value.value-pos,
+#intercept-value.value-pos,
+#bias-value.value-pos {
+  color: #22c55e; /* green */
+  opacity: 0.95;
+}
+.slider-value.value-neg,
+#slope-value.value-neg,
+#intercept-value.value-neg,
+#bias-value.value-neg {
+  color: #ef4444; /* red */
+  opacity: 0.95;
+}
+
+.loss-summary {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.loss-summary > .panel-title {
+  margin: 0.25rem 0 0.25rem 0;
+  text-align: center;
+}
+
+.loss-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.loss-label {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.loss-value {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hyperparameter-group {
+  margin-top: 0.5rem;
+}
+
+.optimize-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.optimize-button {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  border: 2px solid rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.18);
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+}
+
+.optimize-button.primary {
+  border-color: rgba(59, 130, 246, 0.6);
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.optimize-button.primary:hover {
+  border-color: rgba(59, 130, 246, 0.85);
+  background: rgba(59, 130, 246, 0.32);
+}
+
+.optimize-button.primary.busy {
+  border-color: rgba(59, 130, 246, 0.95);
+  background: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) inset, 0 0 12px rgba(59, 130, 246, 0.35);
+}
+
+.optimize-button.secondary {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.22);
+}
+
+.optimize-button.secondary:hover {
+  border-color: rgba(248, 113, 113, 0.85);
+  background: rgba(248, 113, 113, 0.3);
+}
+
+.optimize-button.full-width {
+  width: 100%;
+}
+
+.optimize-button:not(.primary):hover {
+  border-color: rgba(16, 185, 129, 0.8);
+  background: rgba(16, 185, 129, 0.28);
+  transform: translateY(-1px);
+}
+
+.optimize-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+/* Network diagram styles */
+.network-diagram {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  padding: 0; /* remove padding so SVG can fill box */
+}
+
+.network-diagram svg {
+  display: block;
+  height: 165px; /* tuned to prevent overflow */
+}
+/* Ensure hidden diagrams are not displayed even with display rules above */
+.network-diagram svg[hidden] {
+  display: none !important;
+}
+
+.node {
+  fill: #3b82f6; /* opaque */
+  stroke: #1d4ed8;
+  stroke-width: 2;
+}
+
+.node.output {
+  fill: #ea580c; /* opaque */
+  stroke: #c2410c;
+}
+
+.node-label {
+  font-size: 12px;
+  fill: #e5e7eb;
+  pointer-events: none;
+}
+
+.edge {
+  stroke: rgba(229, 231, 235, 0.9);
+  stroke-width: 4; /* slightly thicker for easier clicking */
+  cursor: pointer;
+}
+
+.edge.selected {
+  stroke: #f59e0b;
+  stroke-width: 5;
+}
+
+.hidden-legacy {
+  display: none;
+}
+
+/* Checkbox styling to match UI */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  user-select: none;
+}
+
+.checkbox-label input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #818cf8;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 50;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(280px, 40vw, 420px);
+  background: #1f2433;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  z-index: 60;
+}
+
+.modal-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.1rem;
+}
+
+.modal-text {
+  margin: 0 0 0.75rem 0;
+  opacity: 0.85;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* Selection highlight for NN bias nodes */
+.node.selected {
+  stroke: #f59e0b;
+  stroke-width: 3;
+}

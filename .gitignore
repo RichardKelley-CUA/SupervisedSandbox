@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+yarn-error.log
+
+# Build outputs
+dist/
+out/
+
+# Logs and caches
+*.log
+.cache/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.idea/
+.vscode/
